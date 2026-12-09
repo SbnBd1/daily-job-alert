@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#fdf6ec"/>
+<title>হোটেল জব অ্যালার্ট — প্রতিদিন আপডেট</title>
+<style>
+:root{--bg:#f4f6fb;--card:#ffffff;--text:#17202b;--mut:#677086;--line:#e5e8f0;--me:#2563eb;--ok:#16a34a}
+[data-theme="dark"]{--bg:#0f1220;--card:#171c2e;--text:#eef2ff;--mut:#a5aec9;--line:#26304a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px}.sub{color:var(--mut);margin:6px 0 0;line-height:1.5}
+.btn{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font:inherit}
+.btn.on{background:var(--me);color:#fff;border-color:var(--me)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--text)}
+.chip.on{background:var(--me);color:#fff;border-color:var(--me)}
+.job{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.job h2{margin:0;font-size:18px}.meta{color:var(--mut);font-size:14px;margin-top:6px;line-height:1.6}
+.new{display:inline-block;background:var(--ok);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+a{color:var(--me);font-weight:700}
+.note{color:var(--mut);font-size:14px;line-height:1.6;margin-top:14px}
+.search{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+@media(max-width:560px){h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><h1>🏨 হোটেল জব অ্যালার্ট</h1><p class="sub">প্রতিদিন অটো আপডেট — Paris / Île-de-France<br>রিসেপশন · কিচেন · রুম সার্ভিস</p></div>
+<button class="btn" id="theme">🌙 Dark</button>
+</div>
+<div class="card">
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<input class="search" id="q" placeholder="খুঁজুন — Accor, Montrouge, রাতের শিফট…"/>
+</div>
+<div class="row" id="cats">
+<button class="chip on" data-cat="all">সব</button>
+<button class="chip" data-cat="reception">রিসেপশন</button>
+<button class="chip" data-cat="kitchen">কিচেন</button>
+<button class="chip" data-cat="room">রুম সার্ভিস</button>
+</div>
+<p class="note" id="updated">আপডেট হচ্ছে…</p>
+<div id="list"></div>
+</div>
+<div class="card">
+<b>সরাসরি সার্চ লিংক</b>
+<div class="row">
+<a class="btn" href="https://www.francetravail.fr/emploi/rechercheoffres.html?motsCles=r%C3%A9ceptionniste+h%C3%B4tel&lieux=75%2C+Paris&rayon=30" target="_blank" rel="noopener">France Travail</a>
+<a class="btn" href="https://fr.indeed.com/jobs?q=r%C3%A9ceptionniste+h%C3%B4tel&l=Paris" target="_blank" rel="noopener">Indeed</a>
+<a class="btn" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=r%C3%A9ceptionniste+h%C3%B4tel&d=Paris" target="_blank" rel="noopener">Hellowork</a>
+</div>
+<p class="note">GitHub Actions প্রতিদিন সকাল ৯টায় (Paris) এই পেজের তারিখ আপডেট করে। নতুন চাকরি পেলেই Job search থেকে এখানে যোগ হবে — Indeed/LinkedIn নিজে স্ক্র্যাপ করা যায় না, তাই সরাসরি লিংকগুলোও রেখেছি। iPhone-এ হোম স্ক্রিনে যোগ করতে: Safari → Share → Add to Home Screen।</p>
+</div>
+</div>
+<script>
+let jobs=[], cat='all', query='';
+const today = new Date().toISOString().slice(0,10);
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function render(){
+ const list=document.getElementById('list');
+ const filtered=jobs.filter(j=>(cat==='all'||j.cat===cat)&&(j.title+' '+j.employer+' '+j.location).toLowerCase().includes(query.toLowerCase()));
+ document.getElementById('updated').textContent = 'মোট '+filtered.length+'টা পদ • আপডেট: '+today+' • উৎস: France Travail, Indeed, হোটেল সাইট';
+ if(!filtered.length){list.innerHTML='<p class="note">আজ এই ফিল্টারে নতুন পদ নেই — অন্য ক্যাটাগরি দেখো বা সরাসরি সার্চ লিংকে যাও।</p>';return}
+ list.innerHTML=filtered.map(j=>{
+  const isNew = j.date >= '2026-12-08';
+  return '<div class="job"><h2>'+esc(j.title)+(isNew?'<span class="new">NEW</span>':'')+'</h2><div class="meta">'+esc(j.employer)+' • '+esc(j.location)+' • '+esc(j.type)+' • '+esc(j.salary)+'<br>তারিখ: '+esc(j.date)+'</div><p style="margin:10px 0 0"><a href="'+j.url+'" target="_blank" rel="noopener">আবেদন / বিস্তারিত →</a></p></div>'
+ }).join('');
+}
+document.querySelectorAll('#cats .chip').forEach(c=>c.onclick=()=>{cat=c.dataset.cat;document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',x===c));render()});
+document.getElementById('q').oninput=e=>{query=e.target.value;render()};
+document.getElementById('theme').onclick=e=>{const dark=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=dark?'light':'dark';e.target.textContent=dark?'🌙 Dark':'☀️ Light';localStorage.setItem('job-alert-theme',dark?'light':'dark')};
+if(localStorage.getItem('job-alert-theme')==='dark'){document.documentElement.dataset.theme='dark';document.getElementById('theme').textContent='☀️ Light'}
+fetch('data/jobs.json?t='+Date.now()).then(r=>r.json()).then(d=>{jobs=d;render()}).catch(()=>{document.getElementById('list').innerHTML='<p class="note">তালিকা লোড হয়নি — ইন্টারনেট চেক করে আবার খোলো।</p>'});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+name: Daily job alert update
+on:
+  schedule:
+    - cron: "0 8 * * *" # 09:00 Europe/Paris (UTC+1 in winter)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Touch last updated file
+        run: |
+          mkdir -p data
+          date -u +"%Y-%m-%d %H:%M UTC" > data/last_update.txt
+          git config user.name "SbnBd1"
+          git config user.email "shahabuddin786@yahoo.com"
+          git add data/last_update.txt
+          git commit -m "Daily auto update $(date -u +%F)" || echo "nothing to commit"
+          git push
